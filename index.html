@@ -118,6 +118,9 @@ GUIDES.forEach(([f,n,m],i)=>{const slug='the-ricky-gervais-guide-to-'+n.toLowerC
   EPS.push({id:'gt'+pad(i+1),g:'gt',title:'Guide to '+n,full:'The Ricky Gervais Guide to '+n,mins:m,
   url:`https://cdn.therickygervaisshow.com/audiobooks/trggt_${f}.mp3`,alt:null,
   page:`https://www.therickygervaisshow.com/audiobooks/${slug}`})});
+[['the-world-cup','The World Cup',44],['comic-relief','Comic Relief',59]].forEach(([f,n,m],i)=>{EPS.push({id:'gt'+pad(11+i),g:'gt',title:'Guide to '+n+' (special)',full:'The Ricky Gervais Guide to '+n,mins:m,
+  url:`https://www.therickygervaisshow.com/audio/podcasts/the-ricky-gervais-guide-to-${f}.mp3`,alt:null,
+  page:`https://www.therickygervaisshow.com/podcasts/the-ricky-gervais-guide-to-${f}`})});
 [397,189,194,120,119].forEach((m,i)=>{const n=i+1;EPS.push({id:'pc'+pad(n),g:'pc',title:`Season ${n}`,full:`The Ricky Gervais Show podcast, Season ${n}`,mins:m,
   url:`https://cdn.therickygervaisshow.com/audiobooks/trgs_podcast_s${pad(n)}.mp3`,alt:null,
   page:`https://www.therickygervaisshow.com/audiobooks/the-ricky-gervais-show-season-${n}`})});
