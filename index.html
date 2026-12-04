@@ -106,7 +106,7 @@ dialog textarea{width:100%;height:120px;font:13px monospace;background:var(--bg)
 {
 const COUNTS={1:23,2:51,3:12,4:6};
 const MINS=[19,35,39,39,43,38,41,44,48,43,49,50,55,51,53,58,58,50,59,57,55,60,66,48,54,60,60,54,42,51,58,58,52,54,60,54,58,63,61,50,62,57,56,56,51,54,55,53,55,48,51,47,58,58,62,54,60,53,62,57,63,63,57,59,63,59,58,59,52,59,56,62,60,62,63,58,58,58,66,58,62,48,55,62,55,61,60,63,66,62,63,48];
-const GROUPS=[{k:'x1',name:'Series 1',sub:'XFM · 2001–02'},{k:'x2',name:'Series 2',sub:'XFM · 2002–03'},{k:'x3',name:'Series 3',sub:'XFM · 2003'},{k:'x4',name:'Series 4',sub:'XFM · 2005'},{k:'gt',name:'Guide To',sub:'Guide To series'},{k:'pc',name:'Podcast',sub:'Podcast seasons 1–5'}];
+const GROUPS=[{k:'x1',name:'Series 1',sub:'XFM · 2001–02'},{k:'x2',name:'Series 2',sub:'XFM · 2002–03'},{k:'x3',name:'Series 3',sub:'XFM · 2003'},{k:'x4',name:'Series 4',sub:'XFM · 2005'},{k:'gt',name:'Guide To',sub:'Guide To series'},{k:'pc',name:'Podcast',sub:'Podcast seasons 1–5'},{k:'ex',name:'Extras',sub:'One-off specials'}];
 const pad=n=>String(n).padStart(2,'0');
 const EPS=[];let k=0;
 for(const s of [1,2,3,4])for(let e=1;e<=COUNTS[s];e++){const id=`s${pad(s)}e${pad(e)}`;EPS.push({id,s,e,g:'x'+s,title:`Episode ${e}`,full:`XFM Series ${s}, Episode ${e}`,mins:MINS[k++],
@@ -124,6 +124,10 @@ GUIDES.forEach(([f,n,m],i)=>{const slug='the-ricky-gervais-guide-to-'+n.toLowerC
 [397,189,194,120,119].forEach((m,i)=>{const n=i+1;EPS.push({id:'pc'+pad(n),g:'pc',title:`Season ${n}`,full:`The Ricky Gervais Show podcast, Season ${n}`,mins:m,
   url:`https://cdn.therickygervaisshow.com/audiobooks/trgs_podcast_s${pad(n)}.mp3`,alt:null,
   page:`https://www.therickygervaisshow.com/audiobooks/the-ricky-gervais-show-season-${n}`})});
+const EXTRAS=[["best-of-the-ricky-gervais-show-season-one", "Best of The Ricky Gervais Show", 112], ["karl-pilkington-a-day-in-the-life", "Karl Pilkington: A Day in the Life", 39], ["bonus-podcast", "Bonus Podcast", 69], ["fame-podcast", "FAME Podcast", 41], ["nme-podcast", "The NME Show", 64], ["bbc-christmas-podcast", "BBC Christmas Show", 58], ["bbc-new-year-podcast", "BBC New Year Show", 86], ["guardian-podcast", "Guardian Podcast", 10], ["shortlist-podcast", "ShortList Podcast", 13]];
+EXTRAS.forEach(([f,n,m],i)=>{EPS.push({id:'ex'+pad(i+1),g:'ex',title:n,full:n,mins:m,
+  url:`https://www.therickygervaisshow.com/audio/podcasts/${f}.mp3`,alt:null,
+  page:`https://www.therickygervaisshow.com/podcasts/${f}`})});
 
 const KEY='xfmVault.v1';
 let st={done:{},pos:{},cur:null,speed:1,auto:true,season:'x1',hideDone:false};
