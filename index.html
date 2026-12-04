@@ -64,7 +64,7 @@ dialog textarea{width:100%;height:120px;font:13px monospace;background:var(--bg)
 <body>
 <div class="wrap">
   <h1>The <b>XFM</b> Vault</h1>
-  <p class="sub">Ricky, Steve and Karl, 2001–2005. The XFM Vault and the Guide To series, playing one after another, with your progress saved.</p>
+  <p class="sub">Ricky, Steve and Karl, 2001–2005. The XFM Vault, the Guide To series and the podcast, playing one after another, with your progress saved.</p>
   <div class="stats" id="stats"></div>
   <div class="tabs" id="tabs"></div>
   <div class="tools">
@@ -106,7 +106,7 @@ dialog textarea{width:100%;height:120px;font:13px monospace;background:var(--bg)
 {
 const COUNTS={1:23,2:51,3:12,4:6};
 const MINS=[19,35,39,39,43,38,41,44,48,43,49,50,55,51,53,58,58,50,59,57,55,60,66,48,54,60,60,54,42,51,58,58,52,54,60,54,58,63,61,50,62,57,56,56,51,54,55,53,55,48,51,47,58,58,62,54,60,53,62,57,63,63,57,59,63,59,58,59,52,59,56,62,60,62,63,58,58,58,66,58,62,48,55,62,55,61,60,63,66,62,63,48];
-const GROUPS=[{k:'x1',name:'Series 1',sub:'XFM · 2001–02'},{k:'x2',name:'Series 2',sub:'XFM · 2002–03'},{k:'x3',name:'Series 3',sub:'XFM · 2003'},{k:'x4',name:'Series 4',sub:'XFM · 2005'},{k:'gt',name:'Guide To',sub:'Guide To series'}];
+const GROUPS=[{k:'x1',name:'Series 1',sub:'XFM · 2001–02'},{k:'x2',name:'Series 2',sub:'XFM · 2002–03'},{k:'x3',name:'Series 3',sub:'XFM · 2003'},{k:'x4',name:'Series 4',sub:'XFM · 2005'},{k:'gt',name:'Guide To',sub:'Guide To series'},{k:'pc',name:'Podcast',sub:'Podcast seasons 1–5'}];
 const pad=n=>String(n).padStart(2,'0');
 const EPS=[];let k=0;
 for(const s of [1,2,3,4])for(let e=1;e<=COUNTS[s];e++){const id=`s${pad(s)}e${pad(e)}`;EPS.push({id,s,e,g:'x'+s,title:`Episode ${e}`,full:`XFM Series ${s}, Episode ${e}`,mins:MINS[k++],
@@ -118,6 +118,9 @@ GUIDES.forEach(([f,n,m],i)=>{const slug='the-ricky-gervais-guide-to-'+n.toLowerC
   EPS.push({id:'gt'+pad(i+1),g:'gt',title:'Guide to '+n,full:'The Ricky Gervais Guide to '+n,mins:m,
   url:`https://cdn.therickygervaisshow.com/audiobooks/trggt_${f}.mp3`,alt:null,
   page:`https://www.therickygervaisshow.com/audiobooks/${slug}`})});
+[397,189,194,120,119].forEach((m,i)=>{const n=i+1;EPS.push({id:'pc'+pad(n),g:'pc',title:`Season ${n}`,full:`The Ricky Gervais Show podcast, Season ${n}`,mins:m,
+  url:`https://cdn.therickygervaisshow.com/audiobooks/trgs_podcast_s${pad(n)}.mp3`,alt:null,
+  page:`https://www.therickygervaisshow.com/audiobooks/the-ricky-gervais-show-season-${n}`})});
 
 const KEY='xfmVault.v1';
 let st={done:{},pos:{},cur:null,speed:1,auto:true,season:'x1',hideDone:false};
@@ -149,7 +152,7 @@ function renderList(){
     const p=st.pos[x.id]||0,pct=Math.min(100,p/(x.mins*60)*100),isCur=x.id===st.cur,playing=isCur&&!au.paused;
     return `<div class="ep${isCur?' cur':''}${st.done[x.id]?' done':''}" data-id="${x.id}">
       <button class="play" data-act="play" aria-label="Play ${label(x)}">${playing?'❚❚':'▶'}</button>
-      <div><div class="t">${x.title}</div><div class="m">${x.mins} min${p>30&&!st.done[x.id]?` · ${fmt(p)} in<span class="pb"><i style="width:${pct}%"></i></span>`:''}${st.done[x.id]?' · listened':''}</div></div>
+      <div><div class="t">${x.title}</div><div class="m">${x.mins>=90?Math.floor(x.mins/60)+'h '+x.mins%60+'m':x.mins+' min'}${p>30&&!st.done[x.id]?` · ${fmt(p)} in<span class="pb"><i style="width:${pct}%"></i></span>`:''}${st.done[x.id]?' · listened':''}</div></div>
       <a href="${x.page}" target="_blank" rel="noopener">site</a>
       <button class="mk" data-act="mark" aria-label="Mark as listened" title="Mark as listened / not listened">✓</button></div>`}).join('')
     :`<div class="ep" style="display:block;padding:18px;color:var(--mute)">Everything in ${GROUPS.find(G=>G.k===st.season).name} is finished.</div>`;
@@ -187,7 +190,7 @@ function nextUnfinished(fromId){
 }
 function setMedia(ep){
   if(!('mediaSession' in navigator))return;
-  navigator.mediaSession.metadata=new MediaMetadata({title:label(ep),artist:'Ricky Gervais, Stephen Merchant & Karl Pilkington',album:ep.g==='gt'?'The Ricky Gervais Guide To…':'The XFM Vault'});
+  navigator.mediaSession.metadata=new MediaMetadata({title:label(ep),artist:'Ricky Gervais, Stephen Merchant & Karl Pilkington',album:ep.g==='gt'?'The Ricky Gervais Guide To…':ep.g==='pc'?'The Ricky Gervais Show podcast':'The XFM Vault'});
   const ms=navigator.mediaSession;
   ms.setActionHandler('play',()=>au.play());ms.setActionHandler('pause',()=>au.pause());
   ms.setActionHandler('seekbackward',()=>skip(-15));ms.setActionHandler('seekforward',()=>skip(30));
