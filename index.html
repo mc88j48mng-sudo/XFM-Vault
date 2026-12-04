@@ -64,7 +64,7 @@ dialog textarea{width:100%;height:120px;font:13px monospace;background:var(--bg)
 <body>
 <div class="wrap">
   <h1>The <b>XFM</b> Vault</h1>
-  <p class="sub">Ricky, Steve and Karl, 2001–2005. 92 shows that play one after another, with your progress saved.</p>
+  <p class="sub">Ricky, Steve and Karl, 2001–2005. The XFM Vault and the Guide To series, playing one after another, with your progress saved.</p>
   <div class="stats" id="stats"></div>
   <div class="tabs" id="tabs"></div>
   <div class="tools">
@@ -106,23 +106,29 @@ dialog textarea{width:100%;height:120px;font:13px monospace;background:var(--bg)
 {
 const COUNTS={1:23,2:51,3:12,4:6};
 const MINS=[19,35,39,39,43,38,41,44,48,43,49,50,55,51,53,58,58,50,59,57,55,60,66,48,54,60,60,54,42,51,58,58,52,54,60,54,58,63,61,50,62,57,56,56,51,54,55,53,55,48,51,47,58,58,62,54,60,53,62,57,63,63,57,59,63,59,58,59,52,59,56,62,60,62,63,58,58,58,66,58,62,48,55,62,55,61,60,63,66,62,63,48];
-const YEARS={1:'2001–02',2:'2002–03',3:'2003',4:'2005'};
+const GROUPS=[{k:'x1',name:'Series 1',sub:'XFM · 2001–02'},{k:'x2',name:'Series 2',sub:'XFM · 2002–03'},{k:'x3',name:'Series 3',sub:'XFM · 2003'},{k:'x4',name:'Series 4',sub:'XFM · 2005'},{k:'gt',name:'Guide To',sub:'Guide To series'}];
 const pad=n=>String(n).padStart(2,'0');
 const EPS=[];let k=0;
-for(const s of [1,2,3,4])for(let e=1;e<=COUNTS[s];e++){const id=`s${pad(s)}e${pad(e)}`;EPS.push({id,s,e,mins:MINS[k++],
+for(const s of [1,2,3,4])for(let e=1;e<=COUNTS[s];e++){const id=`s${pad(s)}e${pad(e)}`;EPS.push({id,s,e,g:'x'+s,title:`Episode ${e}`,full:`XFM Series ${s}, Episode ${e}`,mins:MINS[k++],
   url:`https://cdn.therickygervaisshow.com/xfm-vault/trgs_xfm_${id}.mp3`,
   alt:`https://archive.org/download/xfm-vault/episode_${pad(s)}x${pad(e)}.mp3`,
   page:`https://www.therickygervaisshow.com/xfm-vault/${id}`})}
+const GUIDES=[['s01e01_medicine','Medicine',54],['s01e02_natural_history','Natural History',48],['s01e03_the_arts','The Arts',53],['s01e04_philosophy','Philosophy',53],['s01e05_the_english','The English',62],['s02e01_society','Society',54],['s02e02_law_and_order','Law and Order',52],['s02e03_the_future','The Future',52],['s02e04_the_human_body','The Human Body',56],['s02e05_the_earth','The Earth',50]];
+GUIDES.forEach(([f,n,m],i)=>{const slug='the-ricky-gervais-guide-to-'+n.toLowerCase().replace(/ /g,'-');
+  EPS.push({id:'gt'+pad(i+1),g:'gt',title:'Guide to '+n,full:'The Ricky Gervais Guide to '+n,mins:m,
+  url:`https://cdn.therickygervaisshow.com/audiobooks/trggt_${f}.mp3`,alt:null,
+  page:`https://www.therickygervaisshow.com/audiobooks/${slug}`})});
 
 const KEY='xfmVault.v1';
-let st={done:{},pos:{},cur:null,speed:1,auto:true,season:1,hideDone:false};
+let st={done:{},pos:{},cur:null,speed:1,auto:true,season:'x1',hideDone:false};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(typeof st.season==='number')st.season='x'+st.season;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 
 const $=id=>document.getElementById(id);
 const au=$('au');
 const fmt=t=>{t=Math.max(0,Math.floor(t||0));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+pad(m):m)+':'+pad(s)};
-const label=ep=>`Series ${ep.s}, Episode ${ep.e}`;
+const label=ep=>ep.full;
 const idx=id=>EPS.findIndex(x=>x.id===id);
 
 function renderStats(){
@@ -130,23 +136,23 @@ function renderStats(){
   const leftMin=EPS.filter(x=>!st.done[x.id]).reduce((a,x)=>a+x.mins,0);
   let h=`<div class="stat"><div class="n">${done} / ${EPS.length}</div><div class="l">episodes finished</div><div class="bar"><i style="width:${done/EPS.length*100}%"></i></div></div>`;
   h+=`<div class="stat"><div class="n">${Math.floor(leftMin/60)}h ${leftMin%60}m</div><div class="l">left to listen</div></div>`;
-  for(const s of [1,2,3,4]){const eps=EPS.filter(x=>x.s===s);const d=eps.filter(x=>st.done[x.id]).length;
-    h+=`<div class="stat"><div class="n">${d}/${eps.length}</div><div class="l">Series ${s} · ${YEARS[s]}</div><div class="bar"><i style="width:${d/eps.length*100}%"></i></div></div>`}
+  for(const G of GROUPS){const eps=EPS.filter(x=>x.g===G.k);const d=eps.filter(x=>st.done[x.id]).length;
+    h+=`<div class="stat"><div class="n">${d}/${eps.length}</div><div class="l">${G.k==='gt'?G.sub:G.name+' · '+G.sub}</div><div class="bar"><i style="width:${d/eps.length*100}%"></i></div></div>`}
   $('stats').innerHTML=h;
 }
 function renderTabs(){
-  $('tabs').innerHTML=[1,2,3,4].map(s=>`<button data-s="${s}" aria-pressed="${st.season===s}">Series ${s}</button>`).join('');
+  $('tabs').innerHTML=GROUPS.map(G=>`<button data-s="${G.k}" aria-pressed="${st.season===G.k}">${G.name}</button>`).join('');
 }
 function renderList(){
-  const eps=EPS.filter(x=>x.s===st.season&&!(st.hideDone&&st.done[x.id]&&x.id!==st.cur));
+  const eps=EPS.filter(x=>x.g===st.season&&!(st.hideDone&&st.done[x.id]&&x.id!==st.cur));
   $('list').innerHTML=eps.length?eps.map(x=>{
     const p=st.pos[x.id]||0,pct=Math.min(100,p/(x.mins*60)*100),isCur=x.id===st.cur,playing=isCur&&!au.paused;
     return `<div class="ep${isCur?' cur':''}${st.done[x.id]?' done':''}" data-id="${x.id}">
       <button class="play" data-act="play" aria-label="Play ${label(x)}">${playing?'❚❚':'▶'}</button>
-      <div><div class="t">Episode ${x.e}</div><div class="m">${x.mins} min${p>30&&!st.done[x.id]?` · ${fmt(p)} in<span class="pb"><i style="width:${pct}%"></i></span>`:''}${st.done[x.id]?' · listened':''}</div></div>
+      <div><div class="t">${x.title}</div><div class="m">${x.mins} min${p>30&&!st.done[x.id]?` · ${fmt(p)} in<span class="pb"><i style="width:${pct}%"></i></span>`:''}${st.done[x.id]?' · listened':''}</div></div>
       <a href="${x.page}" target="_blank" rel="noopener">site</a>
       <button class="mk" data-act="mark" aria-label="Mark as listened" title="Mark as listened / not listened">✓</button></div>`}).join('')
-    :`<div class="ep" style="display:block;padding:18px;color:var(--mute)">Every episode in Series ${st.season} is finished.</div>`;
+    :`<div class="ep" style="display:block;padding:18px;color:var(--mute)">Everything in ${GROUPS.find(G=>G.k===st.season).name} is finished.</div>`;
 }
 const render=()=>{renderStats();renderTabs();renderList();renderPlayer()};
 
@@ -166,7 +172,7 @@ function updTime(){
 let usingAlt=false;
 function load(id,autoplay=true){
   const ep=EPS[idx(id)];if(!ep)return;
-  st.cur=id;st.season=ep.s;usingAlt=false;save();
+  st.cur=id;st.season=ep.g;usingAlt=false;save();
   au.src=ep.url;au.playbackRate=st.speed;
   const start=st.done[id]?0:(st.pos[id]||0);
   au.addEventListener('loadedmetadata',()=>{if(start&&start<au.duration-5)au.currentTime=start;au.playbackRate=st.speed},{once:true});
@@ -181,7 +187,7 @@ function nextUnfinished(fromId){
 }
 function setMedia(ep){
   if(!('mediaSession' in navigator))return;
-  navigator.mediaSession.metadata=new MediaMetadata({title:label(ep),artist:'Ricky Gervais, Stephen Merchant & Karl Pilkington',album:'The XFM Vault'});
+  navigator.mediaSession.metadata=new MediaMetadata({title:label(ep),artist:'Ricky Gervais, Stephen Merchant & Karl Pilkington',album:ep.g==='gt'?'The Ricky Gervais Guide To…':'The XFM Vault'});
   const ms=navigator.mediaSession;
   ms.setActionHandler('play',()=>au.play());ms.setActionHandler('pause',()=>au.pause());
   ms.setActionHandler('seekbackward',()=>skip(-15));ms.setActionHandler('seekforward',()=>skip(30));
@@ -207,7 +213,7 @@ au.addEventListener('ended',()=>{
 });
 au.addEventListener('error',()=>{
   const ep=EPS[idx(st.cur)];if(!ep)return;
-  if(!usingAlt){usingAlt=true;$('msg').textContent='Main server didn’t respond. Trying the backup copy…';
+  if(!usingAlt&&ep.alt){usingAlt=true;$('msg').textContent='Main server didn’t respond. Trying the backup copy…';
     const t=st.pos[ep.id]||0;au.src=ep.alt;au.addEventListener('loadedmetadata',()=>{if(t)au.currentTime=t},{once:true});au.play().catch(()=>{})}
   else $('msg').textContent='This episode won’t load right now. Check your connection, or use the “site” link.';
 });
@@ -235,7 +241,7 @@ $('contBtn').onclick=()=>{
   const c=st.cur&&!st.done[st.cur]?st.cur:nextUnfinished(st.cur)||nextUnfinished(null);
   if(c)load(c);else $('msg').textContent='You’ve heard every episode!';
 };
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.season=+b.dataset.s;save();renderTabs();renderList()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.season=b.dataset.s;save();renderTabs();renderList()};
 $('hideDone').onchange=e=>{st.hideDone=e.target.checked;save();renderList()};
 $('list').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const id=b.closest('.ep').dataset.id;
